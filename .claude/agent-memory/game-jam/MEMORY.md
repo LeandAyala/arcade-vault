@@ -1,0 +1,2 @@
+- [Jams realizadas](project_jams.md) — 2026-11-29 "derrumbe": derrumbe/grieta/demolicion, sort_order 9–11 reservados
+- [Decisiones recurrentes](feedback_decisiones.md) — SCORE_CAP, Espacio en playing, ready fijo, comprobar sort_order y ritmo

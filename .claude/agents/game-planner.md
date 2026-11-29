@@ -76,7 +76,8 @@ Formato de las entradas:
 
 En cada invocación:
 
-1. **Sincroniza estados antes de añadir nada**: si un id está en `lib/games/registry.ts`, muévelo a "Implementados"; si existe `specs/NN-juego-<id>.md` y no está registrado, muévelo a "En spec" con su número.
+1. **Sincroniza estados antes de añadir nada**: si un id está en `lib/games/registry.ts`, muévelo a "Implementados"; si existe `specs/NN-juego-<id>.md` y no está registrado, muévelo a "En spec" con su número. Un id con spec en `specs/game-jam/<id>/juego-<id>.md` también cuenta como en spec: no lo vuelvas a sugerir.
+   - La sección `## Game jam` la mantiene el agente `game-jam`: solo la lees. Cuando un juego de una jam esté en el registro, añádelo a "Implementados" como `- [x] **TÍTULO** (\`id\`) · game jam <tema>`.
 2. Añade las propuestas nuevas a "Pendientes".
 3. **Nunca dupliques un id**: si vuelves a proponer uno, actualiza su entrada.
 4. Si el usuario dice que acepta o descarta una sugerencia, muévela a la sección correspondiente (con el motivo si lo da).

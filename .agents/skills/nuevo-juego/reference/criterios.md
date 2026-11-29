@@ -20,6 +20,7 @@ Se copian en cada spec de juego sustituyendo `<id>` y `<TÍTULO>`. Después se a
 - [ ] Navegar a otra página y volver a `/juegos/<id>/jugar` (varias veces) no duplica velocidad, input ni listeners.
 - [ ] El canvas se ve nítido con `devicePixelRatio` 2 y mantiene su proporción al redimensionar la ventana.
 - [ ] El canvas usa la paleta neón del Vault.
+- [ ] El juego tiene las skins CLÁSICO, NEÓN y RETRO en `lib/games/<id>/skins.ts`; cambiar de skin en `ready`, `playing` o pausa no reinicia la partida ni cambia los HUD, la skin elegida se recuerda al recargar y todas cumplen los umbrales de contraste de `reference/skins.md`.
 - [ ] En un dispositivo táctil sin puntero fino, la pantalla de inicio muestra `REQUIERE TECLADO`.
 - [ ] ASTEROIDES y los juegos simulados siguen funcionando igual.
 - [ ] No hay errores en la consola del navegador durante una partida completa.

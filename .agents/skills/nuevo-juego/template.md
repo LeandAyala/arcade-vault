@@ -36,7 +36,7 @@ Forma que debe tener `specs/NN-juego-<id>.md`. Es la plantilla general de `/spec
 - Pantalla de inicio (`GameScreen`) con `startTitle` y `controls`: <lista de teclas y acciones>.
 - GAME OVER: el canvas dibuja <texto> y el reproductor abre el modal `FIN DEL JUEGO`; `GUARDAR PUNTUACIÓN` guarda con `saveScore` y el jugador aparece en `/salon` y `/juegos/<id>`.
 - Pausa (`PAUSA`, `P`, `Escape`, automática al perder foco), `FIN`, `JUGAR DE NUEVO`, input bloqueado con el modal abierto: como SPEC 05.
-- Estilo neón del Vault con `PALETTE`, diseñado con `/frontend-design`.
+- Estilo neón del Vault con tres skins (`clasico`, `neon`, `retro`) en `lib/games/<id>/skins.ts` según `reference/skins.md`, diseñado con `/frontend-design`.
 
 **Out of scope (para specs futuras):**
 
@@ -49,7 +49,7 @@ Forma que debe tener `specs/NN-juego-<id>.md`. Es la plantilla general de `/spec
 
 ## Modelo de datos
 
-- Constantes del template en `lib/games/<id>/constants.ts` con los mismos valores (`W`, `H`, `MAX_DT = 0.05`, <constantes de puntos, velocidades, niveles>) y `PALETTE` con los hex de `app/globals.css`.
+- Constantes del template en `lib/games/<id>/constants.ts` con los mismos valores (`W`, `H`, `MAX_DT = 0.05`, <constantes de puntos, velocidades, niveles>) y las paletas `SKINS` (`clasico` con los hex de `app/globals.css`, `neon`, `retro`) en `lib/games/<id>/skins.ts`.
 - Entidades en `lib/games/<id>/entities.ts` con `draw(ctx)` (sin `ctx` global). <Omitir si el juego es una matriz simple.>
 - Snapshot del motor:
 
@@ -84,7 +84,7 @@ app/globals.css     (modificar solo si hay portada nueva o estilos propios)
 2. Crear `constants.ts` y `entities.ts` portando las estructuras del template a TS. Verificar: `npx tsc --noEmit`.
 3. Crear `engine.ts` con estado en el closure, input en `window` con limpieza en `destroy()`, loop con `dt` limitado a `MAX_DT`, fases, pausa, `setInputEnabled` y `onChange` solo ante cambios. HUD de canvas y pantalla de GAME OVER. Verificar: `npx tsc --noEmit`.
 4. Crear `index.ts` con la `RealGameDef` y registrarla en `lib/games/registry.ts`. Verificar: `/juegos/<id>/jugar` muestra la pantalla de inicio y se juega.
-5. Aplicar el estilo neón con `/frontend-design` (glow con `shadowBlur` moderado, colores de `PALETTE`).
+5. Aplicar el estilo neón con `/frontend-design` (glow con `shadowBlur` moderado, colores de la paleta activa, `setSkin` y las tres skins con el contraste de `reference/skins.md`).
 6. Probar GAME OVER → modal → guardar con sesión → el jugador aparece en `/salon` y `/juegos/<id>`.
 7. Correr `npm run lint`, `npx tsc --noEmit` y `npm run build`.
 

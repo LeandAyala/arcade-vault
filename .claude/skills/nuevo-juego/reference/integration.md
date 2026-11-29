@@ -62,8 +62,9 @@ export const <id>Def: RealGameDef = {
 
 ## Estilo visual
 
-- `PALETTE` en `constants.ts` con los hex de `app/globals.css`: `bg #000000`, `ink #e6e9ff`, `inkDim #8a8fb5`, `inkFaint #4a4f70`, `cyan #00f5ff`, `magenta #ff006e`, `yellow #f5ff00`, `green #00ff88`.
-- Glow con `shadowBlur` solo en elementos clave (jugador, proyectiles, power-ups); el resto con trazo doble o alpha, por rendimiento.
+- **Skins obligatorias:** el juego define sus colores en `lib/games/<id>/skins.ts` con tres paletas, `clasico` (por defecto), `neon` y `retro`, y el motor dibuja con la paleta activa (`EngineOptions.skin`, `GameEngine.setSkin`, `RealGameDef.skins`). Contrato completo, carácter de cada skin y umbrales de contraste sobre fondo oscuro en [`skins.md`](skins.md). El agente `skin-designer` lo audita.
+- La paleta `clasico` usa los hex de `app/globals.css`: `bg #000000`, `ink #e6e9ff`, `inkDim #8a8fb5`, `inkFaint #4a4f70`, `cyan #00f5ff`, `magenta #ff006e`, `yellow #f5ff00`, `green #00ff88`.
+- Glow con `shadowBlur` (multiplicado por `pal.glow`) solo en elementos clave (jugador, proyectiles, power-ups); el resto con trazo doble o alpha, por rendimiento.
 - GAME OVER en el canvas: título en `--pixel` magenta con glow y `PUNTAJE: N` en `--mono`, sin instrucción de reinicio (lo da el modal).
 - Diseño con `/frontend-design` durante la implementación (CLAUDE.md lo exige).
 

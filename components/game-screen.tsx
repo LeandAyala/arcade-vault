@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
+import type { SkinId } from "@/lib/games/skins";
 import type { GameEngine, GamePhase, GameSnapshot, RealGameDef } from "@/lib/games/types";
 
 interface GameScreenProps {
@@ -11,6 +12,8 @@ interface GameScreenProps {
   phase: GamePhase;
   /** `false` con el modal de FIN abierto: el teclado es del modal. */
   inputEnabled: boolean;
+  /** Skin activa: se aplica con `setSkin`, nunca recreando el motor. */
+  skin: SkinId;
 }
 
 /** Sin teclado: solo puntero grueso (táctil) y ningún puntero fino. */
@@ -37,9 +40,10 @@ function fitCanvas(canvas: HTMLCanvasElement, world: RealGameDef["world"]) {
  * Canvas de un juego real dentro del `.crt-screen` (4:3) más su pantalla de inicio. Un mundo con
  * otra proporción se ve con letterbox (`object-fit: contain`).
  */
-export function GameScreen({ def, engineRef, onChange, phase, inputEnabled }: GameScreenProps) {
+export function GameScreen({ def, engineRef, onChange, phase, inputEnabled, skin }: GameScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onChangeRef = useRef(onChange);
+  const skinRef = useRef(skin);
   const noKeyboard = useSyncExternalStore(subscribeNoKeyboard, getNoKeyboard, getNoKeyboardServer);
   const { create, world } = def;
 
@@ -52,7 +56,8 @@ export function GameScreen({ def, engineRef, onChange, phase, inputEnabled }: Ga
     const canvas = canvasRef.current;
     if (!canvas) return;
     fitCanvas(canvas, world);
-    const engine = create(canvas, { onChange: (s) => onChangeRef.current(s) });
+    // La skin se lee de la ref: no es dependencia de este efecto (cambiarla no reinicia la partida).
+    const engine = create(canvas, { onChange: (s) => onChangeRef.current(s), skin: skinRef.current });
     engineRef.current = engine;
 
     // El zoom del navegador cambia el devicePixelRatio y dispara `resize`.
@@ -65,6 +70,12 @@ export function GameScreen({ def, engineRef, onChange, phase, inputEnabled }: Ga
       if (engineRef.current === engine) engineRef.current = null;
     };
   }, [engineRef, create, world]);
+
+  // Cambiar de skin solo cambia la paleta del motor vivo (ni reinicio ni onChange).
+  useEffect(() => {
+    skinRef.current = skin;
+    engineRef.current?.setSkin?.(skin);
+  }, [engineRef, skin]);
 
   useEffect(() => {
     engineRef.current?.setInputEnabled(inputEnabled);

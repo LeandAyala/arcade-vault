@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
@@ -15,6 +16,7 @@ import { saveScore, type SaveScoreState } from "@/app/juegos/[id]/jugar/actions"
 import { GameScreen } from "@/components/game-screen";
 import type { Game } from "@/lib/catalog";
 import { REAL_GAMES } from "@/lib/games/registry";
+import { DEFAULT_SKIN, SKIN_IDS, SKIN_LABELS, isSkinId, type GamePalette, type SkinId } from "@/lib/games/skins";
 import { formatScore, type GameEngine, type GameSnapshot, type RealGameDef } from "@/lib/games/types";
 
 type PlayerGame = Pick<Game, "id" | "title">;
@@ -233,12 +235,82 @@ function GameOverModal({ gameId, score, playerName, hasSession, onRestart }: Gam
   );
 }
 
+// ── Skins (lib/games/skins.ts) ───────────────────────────────────────────────
+
+/** Skin global del jugador (la misma en todos los juegos). */
+const SKIN_KEY = "av-skin";
+/** `storage` no salta en la pestaña que escribe: este evento avisa del cambio local. */
+const SKIN_EVENT = "av-skin-change";
+
+function subscribeSkin(callback: () => void) {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === SKIN_KEY) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(SKIN_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(SKIN_EVENT, callback);
+  };
+}
+
+function readSkin(): SkinId {
+  try {
+    const v = window.localStorage.getItem(SKIN_KEY);
+    return isSkinId(v) ? v : DEFAULT_SKIN;
+  } catch {
+    return DEFAULT_SKIN;
+  }
+}
+
+/** En el servidor (y al hidratar) siempre CLÁSICO: evita desajustes de hidratación. */
+const readSkinServer = () => DEFAULT_SKIN;
+
+function writeSkin(skin: SkinId) {
+  try {
+    window.localStorage.setItem(SKIN_KEY, skin);
+  } catch {
+    // Sin localStorage (modo privado estricto): la skin no se recuerda.
+  }
+  window.dispatchEvent(new Event(SKIN_EVENT));
+}
+
+function useSkin(): [SkinId, (skin: SkinId) => void] {
+  const skin = useSyncExternalStore(subscribeSkin, readSkin, readSkinServer);
+  return [skin, writeSkin];
+}
+
+/** Fila de chips bajo el CRT; el punto de cada chip es el `accent` de esa skin en este juego. */
+function SkinPicker({ skins, skin, onSelect }: { skins: Record<SkinId, GamePalette>; skin: SkinId; onSelect: (s: SkinId) => void }) {
+  return (
+    <div className="gp-themer skin-picker" role="group" aria-label="Skin del juego">
+      <span className="label">SKIN</span>
+      {SKIN_IDS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={id === skin ? "swatch active" : "swatch"}
+          aria-pressed={id === skin}
+          style={{ "--skin-dot": skins[id].accent } as CSSProperties}
+          onClick={blurAfter(() => onSelect(id))}
+        >
+          <span className="dot" aria-hidden="true"></span>
+          {SKIN_LABELS[id]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // ── Juegos reales (lib/games/registry.ts) ────────────────────────────────────
 
 function RealGamePlayer({ game, def, playerName, hasSession }: GamePlayerProps & { def: RealGameDef }) {
   const engineRef = useRef<GameEngine | null>(null);
   const [snapshot, setSnapshot] = useState<GameSnapshot>(def.initialSnapshot);
   const [over, setOver] = useState(false);
+  const [storedSkin, setSkin] = useSkin();
+  // Transitorio: un juego aún sin skins (ver `RealGameDef.skins`) se queda en CLÁSICO y sin selector.
+  const skin = def.skins ? storedSkin : DEFAULT_SKIN;
 
   // GAME OVER del motor abre el modal igual que FIN: el modal es el único camino para guardar.
   const onChange = useCallback((s: GameSnapshot) => {
@@ -258,7 +330,7 @@ function RealGamePlayer({ game, def, playerName, hasSession }: GamePlayerProps &
   };
 
   return (
-    <div className="av-player fade-in">
+    <div className={`av-player fade-in skin-${skin}`}>
       <PlayerHud
         game={game}
         name={playerName}
@@ -279,9 +351,12 @@ function RealGamePlayer({ game, def, playerName, hasSession }: GamePlayerProps &
           onChange={onChange}
           phase={snapshot.phase}
           inputEnabled={!over}
+          skin={skin}
         />
         {snapshot.paused && !over && <PauseOverlay hint={def.pauseHint} />}
       </Crt>
+
+      {def.skins && <SkinPicker skins={def.skins} skin={skin} onSelect={setSkin} />}
 
       {over && (
         <GameOverModal

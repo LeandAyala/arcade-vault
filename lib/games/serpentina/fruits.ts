@@ -1,6 +1,7 @@
 // Frutas vectoriales de SERPENTINA: contorno neón, relleno teñido y glow. Sin imágenes (SPEC 09).
 
-import { FRUITS, PALETTE, type FruitKind } from "./constants";
+import type { FruitKind } from "./constants";
+import type { SerpentinaPalette } from "./skins";
 
 /** `#rrggbb` → `rgba(r, g, b, a)`. */
 export function withAlpha(hex: string, a: number) {
@@ -16,7 +17,7 @@ function neonShape(ctx: CanvasRenderingContext2D, color: string) {
   ctx.stroke();
 }
 
-function apple(ctx: CanvasRenderingContext2D, color: string, u: number) {
+function apple(ctx: CanvasRenderingContext2D, color: string, leaf: string, u: number) {
   // Cuerpo con la hendidura superior.
   ctx.beginPath();
   ctx.moveTo(0, -0.22 * u);
@@ -29,22 +30,22 @@ function apple(ctx: CanvasRenderingContext2D, color: string, u: number) {
   ctx.beginPath();
   ctx.moveTo(0, -0.22 * u);
   ctx.lineTo(0.04 * u, -0.42 * u);
-  ctx.strokeStyle = PALETTE.green;
+  ctx.strokeStyle = leaf;
   ctx.stroke();
   ctx.beginPath();
   ctx.ellipse(0.16 * u, -0.38 * u, 0.12 * u, 0.05 * u, -0.5, 0, Math.PI * 2);
-  ctx.fillStyle = withAlpha(PALETTE.green, 0.5);
+  ctx.fillStyle = withAlpha(leaf, 0.5);
   ctx.fill();
 }
 
-function cherry(ctx: CanvasRenderingContext2D, color: string, u: number) {
+function cherry(ctx: CanvasRenderingContext2D, color: string, leaf: string, u: number) {
   // Rabitos que se unen arriba.
   ctx.beginPath();
   ctx.moveTo(-0.2 * u, 0.12 * u);
   ctx.quadraticCurveTo(-0.12 * u, -0.22 * u, 0.08 * u, -0.42 * u);
   ctx.moveTo(0.22 * u, 0.06 * u);
   ctx.quadraticCurveTo(0.18 * u, -0.2 * u, 0.08 * u, -0.42 * u);
-  ctx.strokeStyle = PALETTE.green;
+  ctx.strokeStyle = leaf;
   ctx.stroke();
   for (const [x, y] of [
     [-0.2, 0.24],
@@ -56,7 +57,7 @@ function cherry(ctx: CanvasRenderingContext2D, color: string, u: number) {
   }
 }
 
-function lemon(ctx: CanvasRenderingContext2D, color: string, u: number) {
+function lemon(ctx: CanvasRenderingContext2D, color: string, leaf: string, u: number) {
   ctx.save();
   ctx.rotate(-0.45);
   ctx.beginPath();
@@ -72,7 +73,7 @@ function lemon(ctx: CanvasRenderingContext2D, color: string, u: number) {
   ctx.restore();
 }
 
-function grape(ctx: CanvasRenderingContext2D, color: string, u: number) {
+function grape(ctx: CanvasRenderingContext2D, color: string, leaf: string, u: number) {
   const r = 0.12 * u;
   const berries = [
     [-0.22, -0.16],
@@ -90,11 +91,13 @@ function grape(ctx: CanvasRenderingContext2D, color: string, u: number) {
   ctx.beginPath();
   ctx.moveTo(0, -0.28 * u);
   ctx.lineTo(0.06 * u, -0.44 * u);
-  ctx.strokeStyle = PALETTE.green;
+  ctx.strokeStyle = leaf;
   ctx.stroke();
 }
 
-const SHAPES: Record<FruitKind, (ctx: CanvasRenderingContext2D, color: string, u: number) => void> = {
+type Shape = (ctx: CanvasRenderingContext2D, color: string, leaf: string, u: number) => void;
+
+const SHAPES: Record<FruitKind, Shape> = {
   apple,
   cherry,
   lemon,
@@ -104,21 +107,24 @@ const SHAPES: Record<FruitKind, (ctx: CanvasRenderingContext2D, color: string, u
 /** Dibuja una fruta centrada en `(cx, cy)` dentro de un cuadrado de lado `size`. */
 export function drawFruit(
   ctx: CanvasRenderingContext2D,
+  pal: SerpentinaPalette,
   kind: FruitKind,
   cx: number,
   cy: number,
   size: number,
   alpha = 1,
 ) {
-  const color = FRUITS[kind].color;
+  const color = pal[kind];
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(cx, cy);
   ctx.lineWidth = Math.max(1.5, size * 0.07);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 10;
-  SHAPES[kind](ctx, color, size);
+  if (pal.glow > 0) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10 * pal.glow;
+  }
+  SHAPES[kind](ctx, color, pal.leaf, size);
   ctx.restore();
 }

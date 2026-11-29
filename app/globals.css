@@ -725,6 +725,56 @@ a { color: inherit; text-decoration: none; }
   background: var(--green); box-shadow: 0 0 6px var(--green);
 }
 
+/* ===== skins del reproductor (lib/games/skins.ts) =====
+   .skin-clasico no redefine nada. NEÓN y RETRO solo tocan marco CRT y valores del HUD React;
+   todos los colores de .v cumplen >= 4.5:1 sobre --bg-2. */
+.skin-neon {
+  --skin-frame: #140a26;
+  --skin-rim: rgba(255, 45, 149, 0.45);
+  --skin-glow: rgba(184, 77, 255, 0.5);
+  --skin-score: #00e5ff;
+  --skin-lives: #ff2d95;
+  --skin-level: #fff04a;
+  --skin-extra: #9dff3c;
+  --skin-faint: #6f64a8;
+}
+.skin-retro {
+  --skin-frame: #1c160c;
+  --skin-rim: #3a2c16;
+  --skin-glow: rgba(255, 176, 0, 0.1);
+  --skin-score: #fff1c4;
+  --skin-lives: #ff4f2a;
+  --skin-level: #ffd84a;
+  --skin-extra: #ffb000;
+  --skin-faint: #7a6440;
+}
+.skin-retro .crt {
+  box-shadow:
+    0 0 0 6px var(--skin-frame),
+    0 0 0 7px var(--skin-rim),
+    0 30px 80px -20px var(--skin-glow);
+}
+.skin-neon .crt { box-shadow: 0 0 0 6px var(--skin-frame), 0 0 0 7px var(--skin-rim), 0 0 28px -4px var(--skin-rim), 0 30px 90px -16px var(--skin-glow); }
+.skin-neon .crt::before { background: radial-gradient(120% 80% at 50% 30%, rgba(184, 77, 255, 0.07), transparent 60%); }
+.skin-retro .crt::before { background: radial-gradient(120% 80% at 50% 30%, rgba(255, 176, 0, 0.04), transparent 60%); }
+.skin-neon .crt-screen { box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(184, 77, 255, 0.28); }
+.skin-retro .crt-screen { box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.9), inset 0 0 18px rgba(255, 176, 0, 0.08); }
+.skin-neon .crt-bottom,
+.skin-retro .crt-bottom { color: var(--skin-faint); }
+.skin-neon .hud-stat .v { color: var(--skin-score); text-shadow: 0 0 8px var(--skin-score); }
+.skin-neon .hud-stat.lives .v { color: var(--skin-lives); text-shadow: 0 0 8px var(--skin-lives); }
+.skin-neon .hud-stat.level .v { color: var(--skin-level); text-shadow: 0 0 8px var(--skin-level); }
+.skin-neon .hud-stat.extra .v { color: var(--skin-extra); text-shadow: 0 0 8px var(--skin-extra); }
+.skin-retro .hud-stat .v { color: var(--skin-score); text-shadow: none; }
+.skin-retro .hud-stat.lives .v { color: var(--skin-lives); }
+.skin-retro .hud-stat.level .v { color: var(--skin-level); }
+.skin-retro .hud-stat.extra .v { color: var(--skin-extra); }
+
+/* Selector de skin bajo el CRT: reutiliza .gp-themer .swatch; el punto es el accent de la skin. */
+.gp-themer.skin-picker .swatch .dot { background: var(--skin-dot); box-shadow: 0 0 6px var(--skin-dot); }
+.gp-themer.skin-picker .swatch.active { border-color: var(--skin-dot); box-shadow: 0 0 8px -2px var(--skin-dot); }
+.gp-themer.skin-picker .swatch:focus-visible { outline: 1px solid var(--skin-dot); outline-offset: 2px; }
+
 /* fake in-screen game */
 .game-arena {
   position: absolute; inset: 0;
