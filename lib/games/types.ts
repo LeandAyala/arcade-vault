@@ -2,6 +2,8 @@
 // y se registra en `lib/games/registry.ts`; el reproductor (`components/game-player.tsx`) no
 // conoce ningún juego concreto.
 
+import type { GamePalette, SkinId } from "./skins";
+
 export type GamePhase = "ready" | "playing" | "dead" | "gameover";
 
 /** Lo que el motor comunica al HUD React. */
@@ -25,6 +27,8 @@ export interface GameHudExtra {
 export interface EngineOptions {
   /** Se llama solo cuando cambia algún campo del snapshot (nunca 60 veces por segundo). */
   onChange: (snapshot: GameSnapshot) => void;
+  /** Skin con la que arranca el motor. */
+  skin: SkinId;
 }
 
 export interface GameEngine {
@@ -37,6 +41,12 @@ export interface GameEngine {
   setInputEnabled(enabled: boolean): void;
   getSnapshot(): GameSnapshot;
   destroy(): void; // cancela rAF y quita todos los listeners
+  /**
+   * Cambia la paleta sin reiniciar la partida ni tocar el snapshot; se ve en el siguiente frame.
+   * TRANSITORIO: opcional hasta que asteroides, caida y bloque-buster tengan skins; el contrato
+   * (`reference/skins.md`) lo exige obligatorio.
+   */
+  setSkin?(skin: SkinId): void;
 }
 
 export type CreateEngine = (canvas: HTMLCanvasElement, options: EngineOptions) => GameEngine;
@@ -61,6 +71,11 @@ export interface RealGameDef {
   pauseHint: string;
   /** Casillas extra del HUD React tras `Nivel`, en este orden. */
   hudExtras?: GameHudExtra[];
+  /**
+   * Paletas del juego (CLÁSICO, NEÓN, RETRO). TRANSITORIO: opcional hasta que todos los juegos del
+   * registro tengan skins; entonces pasa a obligatorio para que tsc falle si falta una.
+   */
+  skins?: Record<SkinId, GamePalette>;
 }
 
 /** Compara dos snapshots campo a campo (incluidos los valores de `extra`). */

@@ -81,7 +81,7 @@ Pregunta en bloques de 3 a 5 con `AskUserQuestion`. Considera siempre las que ap
 5. **Proporción del mundo:** si no es 4:3, se mantiene el mundo lógico y el canvas queda con letterbox, o se rediseña el layout dentro de 4:3 (p. ej. tablero + panel lateral con "siguiente pieza" dibujado en el canvas). Recomendación: dibujar dentro de un mundo 4:3 cuando el template tiene paneles laterales.
 6. **Controles:** las teclas `P` / `Escape` quedan reservadas para pausa; Espacio inicia desde `ready`. Si el template usa esas teclas para otra cosa, propón alternativas. Ratón: permitido sobre el canvas, quitado en `destroy()`.
 7. **Elementos del template que se descartan o posponen:** HUD DOM y overlays DOM (se sustituyen por HUD de canvas + HUD React), temas claro/oscuro, `localStorage` de récords (el leaderboard es Supabase), sonido y sprites (por defecto fuera de scope; si entran, en `public/games/<id>/`), menús de selección de nivel.
-8. **Estilo visual:** paleta neón del Vault (`PALETTE`), qué color para cada entidad; se diseña con `/frontend-design` durante la implementación.
+8. **Estilo visual:** tres skins `clasico` (paleta neón del Vault), `neon` y `retro` según `reference/skins.md`, qué color para cada entidad en cada una y su contraste sobre fondo oscuro; se diseña con `/frontend-design` durante la implementación.
 9. **Táctil:** fuera de scope por defecto (pantalla `REQUIERE TECLADO`).
 
 Deja de preguntar cuando puedas responder sin suponer nada: qué archivos aparecen o cambian, cuál es el primer y el último paso, y cómo se verifica.

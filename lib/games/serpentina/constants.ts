@@ -38,25 +38,14 @@ export const DEMO_STEP = 0.15; // s
 /** Duración del anillo que se expande al comer una fruta (s). */
 export const BITE_DURATION = 0.2;
 
-/** Hex de `app/globals.css` + naranja y violeta (los mismos que SPEC 08). */
-export const PALETTE = {
-  bg: "#000000",
-  ink: "#e6e9ff",
-  inkDim: "#8a8fb5",
-  inkFaint: "#4a4f70",
-  cyan: "#00f5ff",
-  magenta: "#ff006e",
-  yellow: "#f5ff00",
-  green: "#00ff88",
-  orange: "#ffae00",
-  violet: "#aa00ff",
-} as const;
+// Los colores viven en `skins.ts` (CLÁSICO = la antigua PALETTE); el color de cada fruta es
+// `pal[kind]`.
 
 export type FruitKind = "apple" | "cherry" | "lemon" | "grape";
 
-export const FRUITS: Record<FruitKind, { points: number; weight: number; color: string }> = {
-  apple: { points: 10, weight: 60, color: PALETTE.magenta },
-  cherry: { points: 20, weight: 25, color: PALETTE.orange },
-  lemon: { points: 30, weight: 15, color: PALETTE.yellow },
-  grape: { points: 50, weight: 0, color: PALETTE.violet }, // solo aparece por GRAPE_EVERY
+export const FRUITS: Record<FruitKind, { points: number; weight: number }> = {
+  apple: { points: 10, weight: 60 },
+  cherry: { points: 20, weight: 25 },
+  lemon: { points: 30, weight: 15 },
+  grape: { points: 50, weight: 0 }, // solo aparece por GRAPE_EVERY
 };

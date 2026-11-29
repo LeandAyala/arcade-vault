@@ -32,7 +32,7 @@ Mantenido por el subagente `game-planner`. Siguiente paso de cada pendiente: `/n
 - [ ] **POLARIDAD** (`polaridad`) · SHOOTER · cyan · esfuerzo M · sugerido 2026-11-27 — fila nueva; shooter vertical con cambio de polo cian/magenta para absorber balas del mismo color y cadenas por color (`hudExtras` POLO, CADENA, CARGA %). Riesgo: solapa con ROCE y daltonismo.
 - [ ] **RESCATE** (`rescate`) · SHOOTER · green · esfuerzo L · sugerido 2026-11-27 — fila nueva; scroll lateral envolvente con radar para rescatar colonos de raptores (`hudExtras` COLONOS, BOMBAS, OLEADA). Riesgo: cámara sobre mundo más ancho que la pantalla, revisar contrato de mundo lógico fijo.
 - [ ] **BUMERÁN** (`bumeran`) · SHOOTER · yellow · esfuerzo M · sugerido 2026-11-27 — fila nueva; arena de pantalla única con un solo bumerán que golpea a la ida y a la vuelta, puntos dobles por enemigo en el mismo vuelo (`hudExtras` OLEADA, CADENA). Riesgo: parecido a ARENA NEÓN.
-- [ ] **DERRUMBE** (`derrumbe`) · PUZZLE · yellow · esfuerzo M · sugerido 2026-11-27 — fila nueva; romper grupos de 3+ bloques del mismo color mientras suben filas desde abajo, puntuación n²×10 y presión arcade (`hudExtras` SUBIDA, GRUPOS). Mejor candidato de PUZZLE de la ronda 4.
+- [ ] **DERRUMBE** (`derrumbe`) · PUZZLE · yellow · esfuerzo M · sugerido 2026-11-27 — fila nueva; romper grupos de 3+ bloques del mismo color mientras suben filas desde abajo, puntuación n²×10 y presión arcade (`hudExtras` SUBIDA, GRUPOS). Mejor candidato de PUZZLE de la ronda 4. → game jam derrumbe
 - [ ] **MINADO** (`minado`) · PUZZLE · green · esfuerzo S–M · sugerido 2026-11-27 — fila nueva; campo de minas con cursor de teclado, 3 vidas por mina pisada y bonus por campo y tiempo (`hudExtras` MINAS, TIEMPO).
 - [ ] **MAREA** (`marea`) · PUZZLE · cyan · esfuerzo S · sugerido 2026-11-27 — fila nueva; inundar el tablero desde una esquina eligiendo color con límite de movimientos (`hudExtras` MOVS, TIEMPO). Riesgo: poco arcade.
 - [ ] **CARGA** (`carga`) · PUZZLE · yellow · esfuerzo M · sugerido 2026-11-27 — fila nueva; empujar cajas sobre marcas en niveles originales escritos a mano, bonus por bajar del par (`hudExtras` MOVS, PAR). Riesgo: diseño de niveles y partidas largas.
@@ -51,6 +51,14 @@ Mantenido por el subagente `game-planner`. Siguiente paso de cada pendiente: `/n
 > Los 40 pendientes de las rondas paralelas del 2026-11-19 (desde ARENA NEÓN) y del 2026-11-27 (desde REFLEJO) necesitan fila nueva en `public.games` (`sort_order` 9+, a coordinar entre ellos) y una clase `cover-*` nueva en `app/globals.css`. Todos los VERSUS son 1 jugador contra CPU.
 
 ## En spec
+
+## Game jam
+
+### derrumbe · 2026-11-29
+
+- [ ] **DERRUMBE** (`derrumbe`) · PUZZLE · yellow · Borrador — specs/game-jam/derrumbe/juego-derrumbe.md
+- [ ] **GRIETA** (`grieta`) · VERSUS · cyan · Borrador — specs/game-jam/grieta/juego-grieta.md
+- [ ] **DEMOLICIÓN** (`demolicion`) · SHOOTER · magenta · Borrador — specs/game-jam/demolicion/juego-demolicion.md
 
 ## Implementados
 

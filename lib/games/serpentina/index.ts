@@ -1,6 +1,7 @@
 import type { RealGameDef } from "../types";
 import { H, START_LENGTH, W } from "./constants";
 import { createSerpentinaGame } from "./engine";
+import { SKINS } from "./skins";
 
 export const serpentinaDef: RealGameDef = {
   id: "serpentina",
@@ -22,4 +23,5 @@ export const serpentinaDef: RealGameDef = {
   ],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
   hudExtras: [{ key: "length", label: "Longitud" }],
+  skins: SKINS,
 };

@@ -15,7 +15,6 @@ import {
   GRAPE_TTL,
   H,
   MAX_DT,
-  PALETTE,
   ROWS,
   START_DIR,
   START_HEAD,
@@ -29,6 +28,7 @@ import {
   type FruitKind,
 } from "./constants";
 import { drawFruit, withAlpha } from "./fruits";
+import { SKINS, type SerpentinaPalette } from "./skins";
 import {
   formatScore,
   sameSnapshot,
@@ -47,7 +47,7 @@ type NormalFruit = Exclude<FruitKind, "grape">;
 
 interface Bite {
   cell: Cell;
-  color: string;
+  kind: FruitKind;
   elapsed: number; // s
 }
 
@@ -114,6 +114,8 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
   const pixelFont = cssFont("--pixel", "monospace");
   const monoFont = cssFont("--mono", "monospace");
   const demoPath = buildDemoPath();
+  /** Paleta activa: solo color y glow; `setSkin` la cambia sin tocar la partida. */
+  let pal: SerpentinaPalette = SKINS[options.skin];
 
   // ── Estado ─────────────────────────────────────────────────────────────────
   let snake: Cell[] = [];
@@ -219,7 +221,7 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
     eaten++;
     level = Math.floor(eaten / FRUITS_PER_LEVEL) + 1;
     growth++;
-    bites.push({ cell, color: FRUITS[kind].color, elapsed: 0 });
+    bites.push({ cell, kind, elapsed: 0 });
   }
 
   function endGame(r: "lose" | "win") {
@@ -308,17 +310,32 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
 
   /** Rejilla de puntos en las intersecciones: marca las celdas sin competir con la serpiente. */
   function drawBoard() {
-    ctx.fillStyle = withAlpha(PALETTE.inkFaint, 0.55);
+    ctx.fillStyle = withAlpha(pal.inkFaint, 0.55);
     for (let y = 1; y < ROWS; y++) {
       for (let x = 1; x < COLS; x++) ctx.fillRect(x * CELL - 1, BOARD_Y + y * CELL - 1, 2, 2);
     }
-    ctx.strokeStyle = withAlpha(PALETTE.inkFaint, 0.8);
+    ctx.strokeStyle = withAlpha(pal.inkFaint, 0.8);
     ctx.lineWidth = 1;
     ctx.strokeRect(0.5, BOARD_Y + 0.5, W - 1, H - BOARD_Y - 1);
   }
 
-  /** Verde de la serpiente mezclado con negro: opaco, así las uniones no se oscurecen. */
-  const bodyColor = (t: number) => `rgb(0, ${Math.round(255 * t)}, ${Math.round(136 * t)})`;
+  /** Glow escalado por la skin; con `glow === 0` no se asigna `shadowColor` (rendimiento). */
+  function setGlow(color: string, base: number) {
+    if (pal.glow <= 0) return;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = base * pal.glow;
+  }
+
+  /** Color de la serpiente mezclado con el fondo: opaco, así las uniones no se oscurecen. */
+  function bodyColor(t: number) {
+    const from = parseInt(pal.bg.slice(1), 16);
+    const to = parseInt(pal.snake.slice(1), 16);
+    const mix = (shift: number) => {
+      const a = (from >> shift) & 255;
+      return Math.round(a + (((to >> shift) & 255) - a) * t);
+    };
+    return `rgb(${mix(16)}, ${mix(8)}, ${mix(0)})`;
+  }
 
   /** La serpiente es un tubo de luz continuo: brillante en la cabeza, tenue en la cola. */
   function drawSnake(cells: Cell[], heading: Dir, alpha: number) {
@@ -341,7 +358,7 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
 
     // Núcleo de luz: un solo camino, sin solapes de alfa.
     ctx.lineWidth = CELL * 0.16;
-    ctx.strokeStyle = withAlpha(PALETTE.ink, 0.35);
+    ctx.strokeStyle = withAlpha(pal.ink, 0.35);
     ctx.beginPath();
     ctx.moveTo(cx(cells[n - 1]), cy(cells[n - 1]));
     for (let i = n - 2; i >= 0; i--) ctx.lineTo(cx(cells[i]), cy(cells[i]));
@@ -351,9 +368,8 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
     const head = cells[0];
     const hx = cx(head);
     const hy = cy(head);
-    ctx.fillStyle = PALETTE.green;
-    ctx.shadowColor = PALETTE.green;
-    ctx.shadowBlur = 14;
+    ctx.fillStyle = pal.snake;
+    setGlow(pal.snake, 14);
     ctx.beginPath();
     ctx.arc(hx, hy, CELL * 0.42, 0, Math.PI * 2);
     ctx.fill();
@@ -364,11 +380,11 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
     for (const s of [1, -1]) {
       const ex = hx + d.x * CELL * 0.14 + side.x * s * CELL * 0.18;
       const ey = hy + d.y * CELL * 0.14 + side.y * s * CELL * 0.18;
-      ctx.fillStyle = PALETTE.bg;
+      ctx.fillStyle = pal.bg;
       ctx.beginPath();
       ctx.arc(ex, ey, CELL * 0.09, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = PALETTE.ink;
+      ctx.fillStyle = pal.ink;
       ctx.beginPath();
       ctx.arc(ex + d.x * 1.2, ey + d.y * 1.2, CELL * 0.035, 0, Math.PI * 2);
       ctx.fill();
@@ -379,10 +395,10 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
   function drawBite(b: Bite) {
     const p = b.elapsed / BITE_DURATION;
     ctx.save();
-    ctx.strokeStyle = withAlpha(b.color, 1 - p);
+    const color = pal[b.kind];
+    ctx.strokeStyle = withAlpha(color, 1 - p);
     ctx.lineWidth = 2;
-    ctx.shadowColor = b.color;
-    ctx.shadowBlur = 10;
+    setGlow(color, 10);
     ctx.beginPath();
     ctx.arc(cx(b.cell), cy(b.cell), CELL * (0.5 + 0.7 * p), 0, Math.PI * 2);
     ctx.stroke();
@@ -390,18 +406,18 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
   }
 
   function drawFruits() {
-    drawFruit(ctx, food.kind, cx(food.cell), cy(food.cell), CELL);
+    drawFruit(ctx, pal, food.kind, cx(food.cell), cy(food.cell), CELL);
     if (grape) {
       // Parpadeo en los últimos GRAPE_BLINK s: avisa de que va a caducar.
       const blinkOff = grape.ttl < GRAPE_BLINK && Math.floor(grape.ttl * 8) % 2 === 1;
-      drawFruit(ctx, "grape", cx(grape.cell), cy(grape.cell), CELL, blinkOff ? 0.2 : 1);
+      drawFruit(ctx, pal, "grape", cx(grape.cell), cy(grape.cell), CELL, blinkOff ? 0.2 : 1);
     }
   }
 
   function drawLabel(text: string, x: number, y: number, align: CanvasTextAlign) {
     ctx.textAlign = align;
     ctx.font = `9px ${pixelFont}`;
-    ctx.fillStyle = PALETTE.inkDim;
+    ctx.fillStyle = pal.inkDim;
     ctx.fillText(text, x, y);
   }
 
@@ -409,8 +425,7 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
     ctx.textAlign = align;
     ctx.font = `14px ${pixelFont}`;
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 8;
+    setGlow(color, 8);
     ctx.fillText(text, x, y);
     ctx.shadowBlur = 0;
   }
@@ -420,31 +435,30 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
     ctx.save();
     ctx.textBaseline = "alphabetic";
     drawLabel("PUNTOS", 20, 18, "left");
-    drawValue(formatScore(score), 20, 40, "left", PALETTE.cyan);
+    drawValue(formatScore(score), 20, 40, "left", pal.score);
     drawLabel("NIVEL", W / 2, 18, "center");
-    drawValue(String(level).padStart(2, "0"), W / 2, 40, "center", PALETTE.yellow);
+    drawValue(String(level).padStart(2, "0"), W / 2, 40, "center", pal.level);
     drawLabel("LONGITUD", W - 20, 18, "right");
-    drawValue(String(length()), W - 20, 40, "right", PALETTE.green);
+    drawValue(String(length()), W - 20, 40, "right", pal.length);
     ctx.restore();
   }
 
   function drawEnd() {
     const won = result === "win";
     const title = won ? "¡VICTORIA!" : "GAME OVER";
-    const color = won ? PALETTE.green : PALETTE.magenta;
+    const color = won ? pal.success : pal.danger;
     ctx.save();
-    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.fillStyle = withAlpha(pal.bg, 0.55);
     ctx.fillRect(0, BOARD_Y, W, H - BOARD_Y);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `40px ${pixelFont}`;
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
+    setGlow(color, 18);
     ctx.fillText(title, W / 2, H / 2 - 22);
     ctx.shadowBlur = 0;
     ctx.font = `15px ${monoFont}`;
-    ctx.fillStyle = PALETTE.ink;
+    ctx.fillStyle = pal.ink;
     // El reproductor abre el modal FIN DEL JUEGO encima; el reinicio va por JUGAR DE NUEVO.
     ctx.fillText(`PUNTAJE: ${formatScore(score)}`, W / 2, H / 2 + 32);
     ctx.restore();
@@ -454,7 +468,7 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
     // GameScreen fija canvas.width = W × devicePixelRatio; el mundo siempre es 800×600.
     const scale = canvas.width / W;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = PALETTE.bg;
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
     drawBoard();
 
@@ -570,6 +584,10 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
       if (!enabled) turnQueue = [];
     },
     getSnapshot,
+    setSkin(skin) {
+      // Solo la paleta: sin onChange ni reinicio; se ve en el siguiente frame. No hay colores cacheados.
+      pal = SKINS[skin];
+    },
     destroy() {
       destroyed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
