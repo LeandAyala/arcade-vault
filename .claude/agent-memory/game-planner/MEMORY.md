@@ -1,0 +1,1 @@
+- [Historial de sugerencias](project_sugerencias.md) — rondas 1–4 (2026-11-19/27): 43 ids pendientes, tops por categoría, colisiones de id resueltas, sin decisión del usuario
