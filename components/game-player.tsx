@@ -14,6 +14,7 @@ import {
 } from "react";
 import { saveScore, type SaveScoreState } from "@/app/juegos/[id]/jugar/actions";
 import { GameScreen } from "@/components/game-screen";
+import { Gamepad, MOBILE_QUERY, useMediaQuery } from "@/components/gamepad";
 import type { Game } from "@/lib/catalog";
 import { REAL_GAMES } from "@/lib/games/registry";
 import { DEFAULT_SKIN, SKIN_IDS, SKIN_LABELS, isSkinId, type GamePalette, type SkinId } from "@/lib/games/skins";
@@ -318,6 +319,10 @@ function RealGamePlayer({ game, def, playerName, hasSession }: GamePlayerProps &
     if (s.phase === "gameover") setOver(true);
   }, []);
   const canPause = !over && (snapshot.phase === "playing" || snapshot.phase === "dead");
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const sendAction = useCallback((action: string, pressed: boolean) => {
+    engineRef.current?.setAction(action, pressed);
+  }, []);
 
   const endGame = () => {
     engineRef.current?.pause();
@@ -344,17 +349,20 @@ function RealGamePlayer({ game, def, playerName, hasSession }: GamePlayerProps &
         onEnd={endGame}
       />
 
-      <Crt title={game.title}>
-        <GameScreen
-          def={def}
-          engineRef={engineRef}
-          onChange={onChange}
-          phase={snapshot.phase}
-          inputEnabled={!over}
-          skin={skin}
-        />
-        {snapshot.paused && !over && <PauseOverlay hint={def.pauseHint} />}
-      </Crt>
+      <div className={isMobile ? "player-stage has-pad" : "player-stage"}>
+        <Crt title={game.title}>
+          <GameScreen
+            def={def}
+            engineRef={engineRef}
+            onChange={onChange}
+            phase={snapshot.phase}
+            inputEnabled={!over}
+            skin={skin}
+          />
+          {snapshot.paused && !over && <PauseOverlay hint={def.pauseHint} />}
+        </Crt>
+        <Gamepad controls={def.touchControls} onAction={sendAction} enabled={!over} />
+      </div>
 
       {def.skins && <SkinPicker skins={def.skins} skin={skin} onSelect={setSkin} />}
 

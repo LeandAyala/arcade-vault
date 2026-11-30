@@ -17,10 +17,22 @@ import {
   ROWS,
   SCORE_CAP,
   SOFT_DROP_POINTS,
+  TOUCH_ACTIONS,
   W,
   dropIntervalFor,
   levelForLines,
+  type CaidaAction,
 } from "./constants";
+
+/** Teclado → acción (las mismas que el mando táctil). */
+const KEY_ACTION: Record<string, CaidaAction> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowDown: "down",
+  ArrowUp: "rotate",
+  KeyX: "rotate",
+  Space: "drop",
+};
 import {
   formatScore,
   sameSnapshot,
@@ -451,25 +463,33 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
       return;
     }
 
+    const action = KEY_ACTION[e.code];
+    if (!action) return;
+    // Rotar y caída: una vez por pulsación (el autorepetido del teclado no cuenta).
+    if (e.repeat && (action === "rotate" || action === "drop")) return;
+    doAction(action);
+  }
+
+  /** Una pulsación de una acción (teclado o mando táctil). */
+  function doAction(action: CaidaAction) {
     if (paused || phase !== "playing" || !current) return;
     const p = current;
 
-    switch (e.code) {
-      case "ArrowLeft":
+    switch (action) {
+      case "left":
         if (!collide(p.shape, p.x - 1, p.y)) p.x--;
         break;
-      case "ArrowRight":
+      case "right":
         if (!collide(p.shape, p.x + 1, p.y)) p.x++;
         break;
-      case "ArrowDown":
+      case "down":
         softDrop(p);
         break;
-      case "ArrowUp":
-      case "KeyX":
-        if (!e.repeat) tryRotate(p);
+      case "rotate":
+        tryRotate(p);
         break;
-      case "Space":
-        if (!e.repeat) hardDrop(p);
+      case "drop":
+        hardDrop(p);
         break;
     }
     emit();
@@ -498,6 +518,13 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
       inputEnabled = enabled;
     },
     getSnapshot,
+    setAction(action, pressed) {
+      // Cada pulsación (y cada repetición del mando) es un paso; soltar no tiene efecto porque
+      // CAÍDA no guarda teclas mantenidas.
+      if (!inputEnabled || !pressed) return;
+      const a = TOUCH_ACTIONS.find((t) => t === action);
+      if (a) doAction(a);
+    },
     setSkin(skin) {
       // Solo la paleta: sin onChange ni reinicio; se ve en el siguiente frame. No hay colores cacheados.
       pal = SKINS[skin];

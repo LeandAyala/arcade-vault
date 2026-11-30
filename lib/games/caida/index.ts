@@ -18,5 +18,14 @@ export const caidaDef: RealGameDef = {
   ],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
   hudExtras: [{ key: "lines", label: "Líneas" }],
+  // ▲ rota como la flecha del teclado; A también rota y B hace la caída instantánea.
+  touchControls: {
+    left: { action: "left", ariaLabel: "Mover a la izquierda", repeat: true },
+    right: { action: "right", ariaLabel: "Mover a la derecha", repeat: true },
+    down: { action: "down", ariaLabel: "Bajar", repeat: true },
+    up: { action: "rotate", ariaLabel: "Rotar la pieza" },
+    a: { action: "rotate", ariaLabel: "Rotar la pieza", label: "ROTAR" },
+    b: { action: "drop", ariaLabel: "Caída instantánea", label: "CAÍDA" },
+  },
   skins: SKINS,
 };

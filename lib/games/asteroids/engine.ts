@@ -14,8 +14,10 @@ import {
   SHIP_HIT_FUDGE,
   SPAWN_SAFE_DIST,
   START_LIVES,
+  TOUCH_ACTION_KEY,
   W,
   asteroidsForLevel,
+  type AsteroidsAction,
 } from "./constants";
 import { Asteroid, Bullet, PARTICLE_RGB, Particle, PowerUp, Ship, dist, rand } from "./entities";
 import { formatScore, type EngineOptions, type GameEngine, type GamePhase, type GameSnapshot } from "../types";
@@ -468,6 +470,18 @@ export function createAsteroidsGame(canvas: HTMLCanvasElement, options: Asteroid
       if (!enabled) clearKeys();
     },
     getSnapshot,
+    setAction(action, pressed) {
+      if (!inputEnabled || !(action in TOUCH_ACTION_KEY)) return;
+      const code = TOUCH_ACTION_KEY[action as AsteroidsAction];
+      if (!pressed) {
+        keys[code] = false;
+        return;
+      }
+      if (phase !== "playing" || paused) return;
+      // Igual que un keydown: `justPressed` solo en el flanco de subida (un disparo por toque).
+      if (!keys[code]) justPressed[code] = true;
+      keys[code] = true;
+    },
     destroy() {
       destroyed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);

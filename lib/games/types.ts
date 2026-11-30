@@ -24,6 +24,22 @@ export interface GameHudExtra {
   label: string; // "Líneas"
 }
 
+/** Botones físicos del gamepad táctil (SPEC 10): cruceta de 4 direcciones y botones A y B. */
+export type GamepadSlot = "up" | "down" | "left" | "right" | "a" | "b";
+
+/** Qué hace un botón del gamepad en un juego. `action` es el nombre que entiende `setAction`. */
+export interface GamepadBinding {
+  action: string; // "left", "fire", "rotate"
+  ariaLabel: string; // "Rotar a la izquierda"
+  /** Leyenda bajo A/B ("DISPARAR"). Las flechas no la llevan. Máximo 8 caracteres. */
+  label?: string;
+  /** Reenvía la pulsación mientras se mantiene (170 ms de retardo, luego cada 50 ms). */
+  repeat?: boolean;
+}
+
+/** Asignación del gamepad de un juego. Un botón sin asignar se ve apagado y no hace nada. */
+export type TouchControls = Partial<Record<GamepadSlot, GamepadBinding>>;
+
 export interface EngineOptions {
   /** Se llama solo cuando cambia algún campo del snapshot (nunca 60 veces por segundo). */
   onChange: (snapshot: GameSnapshot) => void;
@@ -40,6 +56,12 @@ export interface GameEngine {
   /** Con `false` el motor ignora el teclado (p. ej. con el modal de FIN abierto). */
   setInputEnabled(enabled: boolean): void;
   getSnapshot(): GameSnapshot;
+  /**
+   * Entrada táctil por acción: `pressed` true al pulsar (y en cada repetición del mando), false al
+   * soltar. Con el input desactivado no hace nada; fuera de `playing` o en pausa solo procesa
+   * `false`. Una acción desconocida se ignora.
+   */
+  setAction(action: string, pressed: boolean): void;
   destroy(): void; // cancela rAF y quita todos los listeners
   /**
    * Cambia la paleta sin reiniciar la partida ni tocar el snapshot; se ve en el siguiente frame.
@@ -71,6 +93,8 @@ export interface RealGameDef {
   pauseHint: string;
   /** Casillas extra del HUD React tras `Nivel`, en este orden. */
   hudExtras?: GameHudExtra[];
+  /** Mando táctil del juego (obligatorio: todo juego del registro se juega en móvil). */
+  touchControls: TouchControls;
   /**
    * Paletas del juego (CLÁSICO, NEÓN, RETRO). TRANSITORIO: opcional hasta que todos los juegos del
    * registro tengan skins; entonces pasa a obligatorio para que tsc falle si falta una.

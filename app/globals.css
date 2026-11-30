@@ -885,6 +885,211 @@ a { color: inherit; text-decoration: none; }
 }
 .hud-actions .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
+/* ===== gamepad táctil (components/gamepad.tsx, SPEC 10) =====
+   Portado de references/resources/templates/gamepad-assets/gamepad.html (Gamepad MK-II).
+   Solo se monta en móviles (`(hover: none) and (pointer: coarse)`), así que no hay estados :hover. */
+.game-canvas,
+.game-start,
+.gp {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gp {
+  position: relative;
+  width: 100%;
+  margin-top: 22px;
+  padding: 16px 22px 14px;
+  background: linear-gradient(180deg, #1c1c28 0%, #0c0c14 100%);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow:
+    0 30px 80px -30px rgba(0, 245, 255, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6);
+}
+.gp::before {
+  content: ""; position: absolute; inset: 4px;
+  border: 1px solid rgba(0, 245, 255, 0.14);
+  border-radius: 18px; pointer-events: none;
+}
+.gp::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border-radius: inherit; pointer-events: none; opacity: 0.6;
+}
+.gp-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 18px; align-items: center;
+  padding: 24px 12px;
+  position: relative; z-index: 1;
+}
+.gp-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.gp-col-right { justify-self: end; }
+.gp-col-left { justify-self: start; }
+
+/* Cruceta */
+.gp-dpad { position: relative; width: 156px; height: 156px; }
+.dp {
+  position: absolute;
+  width: 50px; height: 50px;
+  background: linear-gradient(180deg, #1a1a25, #0a0a12);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  color: var(--ink-dim); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  box-shadow:
+    0 4px 0 #050507,
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+  transition: transform 80ms, box-shadow 140ms, color 140ms, border-color 140ms, background 140ms;
+}
+.dp .dp-arrow { width: 22px; height: 22px; transition: filter 140ms; }
+.dp.on {
+  transform: translateY(3px);
+  color: var(--cyan);
+  background: linear-gradient(180deg, #08161e, #030a0e);
+  border-color: var(--cyan);
+  box-shadow:
+    0 1px 0 #050507,
+    inset 0 0 16px rgba(0, 245, 255, 0.45),
+    0 0 16px rgba(0, 245, 255, 0.5);
+}
+.dp.on .dp-arrow { filter: drop-shadow(0 0 6px var(--cyan)) drop-shadow(0 0 12px var(--cyan)); }
+.dp.off { color: var(--ink-faint); opacity: 0.35; cursor: default; }
+.dp-up    { top: 0;    left: 53px; }
+.dp-down  { bottom: 0; left: 53px; }
+.dp-left  { left: 0;   top: 53px; }
+.dp-right { right: 0;  top: 53px; }
+.dp-hub {
+  position: absolute; top: 53px; left: 53px;
+  width: 50px; height: 50px;
+  background: radial-gradient(circle at 50% 50%, #181822 0%, #08080d 80%);
+  border: 1px solid rgba(0, 245, 255, 0.15);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.dp-hub-gem {
+  width: 12px; height: 12px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan), inset 0 0 4px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: pulse-led 2s ease-in-out infinite;
+}
+@keyframes pulse-led { 50% { opacity: 0.35; transform: scale(0.85); } }
+
+/* A / B */
+.gp-actions {
+  position: relative; display: grid;
+  grid-template-columns: auto auto; gap: 22px;
+  justify-items: center; align-items: center;
+}
+.ab-cell { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ab-label {
+  min-height: 1em;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+}
+.ab {
+  position: relative;
+  width: 74px; height: 74px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.25), transparent 50%),
+    radial-gradient(circle at 50% 55%, var(--ab-mid), var(--ab-deep) 75%);
+  padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow:
+    0 6px 0 #050507,
+    0 0 22px var(--ab-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+  transition: transform 80ms, box-shadow 140ms;
+}
+.ab.a { color: var(--magenta); --ab-mid: rgba(255, 0, 110, 0.7); --ab-deep: rgba(110, 0, 40, 0.95); --ab-glow: rgba(255, 0, 110, 0.4); }
+.ab.b { color: var(--cyan);    --ab-mid: rgba(0, 200, 230, 0.7); --ab-deep: rgba(0, 50, 70, 0.95); --ab-glow: rgba(0, 245, 255, 0.4); }
+.ab .ab-letter {
+  font-family: var(--pixel); font-size: 22px;
+  color: #fff; letter-spacing: 0.02em;
+  position: relative; z-index: 2;
+}
+.ab.a .ab-letter { text-shadow: 0 0 8px var(--magenta), 0 0 18px var(--magenta), 0 1px 0 rgba(0, 0, 0, 0.6); }
+.ab.b .ab-letter { text-shadow: 0 0 8px var(--cyan),    0 0 18px var(--cyan),    0 1px 0 rgba(0, 0, 0, 0.6); }
+.ab .ab-ring {
+  position: absolute; inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+  opacity: 0; transition: opacity 140ms, transform 200ms;
+}
+.ab.on {
+  transform: translateY(4px) scale(0.97);
+  box-shadow: 0 1px 0 #050507, 0 0 36px var(--ab-glow), inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.ab.on .ab-ring { opacity: 1; transform: scale(1.08); }
+.ab.off { opacity: 0.25; filter: grayscale(0.7); box-shadow: 0 6px 0 #050507; cursor: default; }
+.ab.off .ab-letter { text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-hub-gem { animation: none; }
+}
+
+@media (max-width: 620px) {
+  .av-player { padding: 0 16px 48px; margin-top: 20px; }
+  .gp { padding: 12px 14px 10px; border-radius: 16px; }
+  .gp-body { gap: 14px; padding: 18px 6px; }
+  .gp-dpad { width: 144px; height: 144px; }
+  .dp { width: 46px; height: 46px; border-radius: 8px; }
+  .dp-up { left: 49px; } .dp-down { left: 49px; } .dp-left { top: 49px; } .dp-right { top: 49px; }
+  .dp-hub { top: 49px; left: 49px; width: 46px; height: 46px; }
+  .ab { width: 64px; height: 64px; }
+  .gp-actions { gap: 16px; }
+}
+
+/* Horizontal: la cruceta a la izquierda del CRT, B/A a la derecha y el CRT a la altura visible.
+   El gamepad se parte en dos placas con el mismo acabado (`display: contents`). */
+@media (orientation: landscape) {
+  .player-stage.has-pad {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+  }
+  .player-stage.has-pad .crt {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    max-width: calc((100svh - 40px) * 4 / 3 + 24px);
+    justify-self: center;
+    padding: 12px;
+    border-radius: 20px;
+  }
+  .player-stage.has-pad .gp,
+  .player-stage.has-pad .gp-body { display: contents; }
+  .player-stage.has-pad .gp::before,
+  .player-stage.has-pad .gp::after { content: none; }
+  .player-stage.has-pad .gp-col {
+    grid-row: 1;
+    justify-self: stretch;
+    padding: 18px 14px;
+    background: linear-gradient(180deg, #1c1c28 0%, #0c0c14 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -2px 0 rgba(0, 0, 0, 0.6);
+  }
+  .player-stage.has-pad .gp-col-left { grid-column: 1; }
+  .player-stage.has-pad .gp-col-right { grid-column: 3; }
+  .player-stage.has-pad .gp-actions { grid-template-columns: auto; gap: 10px; }
+  .player-stage.has-pad .ab-cell { gap: 8px; }
+}
+
 /* game over modal */
 .modal-bd {
   position: fixed; inset: 0; z-index: 80;

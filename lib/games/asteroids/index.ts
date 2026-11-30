@@ -15,4 +15,12 @@ export const asteroidsDef: RealGameDef = {
     { keys: ["P"], label: "pausa" },
   ],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
+  // B repite propulsar para poder disparar y acelerar con la misma mano.
+  touchControls: {
+    left: { action: "left", ariaLabel: "Rotar a la izquierda" },
+    right: { action: "right", ariaLabel: "Rotar a la derecha" },
+    up: { action: "thrust", ariaLabel: "Propulsar" },
+    a: { action: "fire", ariaLabel: "Disparar", label: "DISPARAR" },
+    b: { action: "thrust", ariaLabel: "Propulsar", label: "PROPULSAR" },
+  },
 };

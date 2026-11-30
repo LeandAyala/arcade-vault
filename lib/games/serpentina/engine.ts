@@ -22,6 +22,7 @@ import {
   STEP_BASE,
   STEP_DEC,
   STEP_MIN,
+  TOUCH_ACTIONS,
   TURN_QUEUE_MAX,
   W,
   type Dir,
@@ -584,6 +585,13 @@ export function createSerpentinaGame(canvas: HTMLCanvasElement, options: EngineO
       if (!enabled) turnQueue = [];
     },
     getSnapshot,
+    setAction(action, pressed) {
+      // Cada toque de la cruceta encola un giro con las mismas reglas que el teclado; soltar no
+      // hace nada (los giros no tienen estado mantenido).
+      if (!inputEnabled || !pressed || phase !== "playing" || paused) return;
+      const d = TOUCH_ACTIONS.find((a) => a === action);
+      if (d) queueTurn(d);
+    },
     setSkin(skin) {
       // Solo la paleta: sin onChange ni reinicio; se ve en el siguiente frame. No hay colores cacheados.
       pal = SKINS[skin];
