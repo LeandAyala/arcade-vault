@@ -1,7 +1,5 @@
 // Constantes de BLOQUE BUSTER, portadas de started-games/04-arkanoid/game.js (SPEC 08).
 
-import type { BlockColor } from "./levels";
-
 /** Mundo lógico (4:3, igual que el CRT). */
 export const W = 800;
 export const H = 600;
@@ -41,27 +39,4 @@ export const START_LIVES = 3;
 export const SERVE_DELAY = 1;
 export const EXPLOSION_DURATION = 0.15; // s
 
-/** Hex de `app/globals.css` + naranja de `cover-bricks` y violeta de `cover-tetro`. */
-export const PALETTE = {
-  bg: "#000000",
-  ink: "#e6e9ff",
-  inkDim: "#8a8fb5",
-  inkFaint: "#4a4f70",
-  cyan: "#00f5ff",
-  magenta: "#ff006e",
-  yellow: "#f5ff00",
-  green: "#00ff88",
-  orange: "#ffae00",
-  violet: "#aa00ff",
-} as const;
-
-/** Colores del template → neones del Vault (uno distinto por color). */
-export const BLOCK_COLORS: Record<BlockColor, string> = {
-  gray: PALETTE.inkDim,
-  red: PALETTE.orange,
-  yellow: PALETTE.yellow,
-  cyan: PALETTE.cyan,
-  magenta: PALETTE.violet,
-  hotpink: PALETTE.magenta,
-  green: PALETTE.green,
-};
+// Colores: la paleta de cada skin vive en `./skins.ts` (SKINS.clasico = la PALETTE de SPEC 08).

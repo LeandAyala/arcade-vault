@@ -8,7 +8,6 @@ import {
   BASE_BALL_VY,
   BLOCKS_ORIGIN_X,
   BLOCKS_ORIGIN_Y,
-  BLOCK_COLORS,
   BLOCK_H,
   BLOCK_W,
   EXPLOSION_DURATION,
@@ -21,13 +20,13 @@ import {
   PADDLE_SPEED,
   PADDLE_W,
   PADDLE_Y,
-  PALETTE,
   POINTS_PER_BLOCK,
   SERVE_DELAY,
   START_LIVES,
   W,
 } from "./constants";
 import { LEVELS, type BlockColor } from "./levels";
+import { SKINS, type BloqueBusterPalette } from "./skins";
 import {
   formatScore,
   sameSnapshot,
@@ -100,6 +99,9 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
   const ctxOrNull = canvas.getContext("2d");
   if (!ctxOrNull) throw new Error("Canvas 2D no disponible");
   const ctx: CanvasRenderingContext2D = ctxOrNull;
+
+  /** Paleta activa: solo color y glow; `setSkin` la cambia sin tocar la partida. */
+  let pal: BloqueBusterPalette = SKINS[options.skin];
 
   const pixelFont = cssFont("--pixel", "monospace");
   const monoFont = cssFont("--mono", "monospace");
@@ -316,9 +318,19 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
   }
 
   // ── Draw ───────────────────────────────────────────────────────────────────
+  /** Halo de neón escalado por la skin; con `glow` 0 no se asigna `shadowColor`. */
+  function setGlow(color: string, base: number) {
+    if (pal.glow <= 0) {
+      ctx.shadowBlur = 0;
+      return;
+    }
+    ctx.shadowColor = color;
+    ctx.shadowBlur = base * pal.glow;
+  }
+
   /** Bloque de neón (mismo lenguaje que CAÍDA): relleno teñido, borde del color y brillo superior. */
   function drawBlock(b: Block) {
-    const color = BLOCK_COLORS[b.color];
+    const color = pal[b.color];
     const x = b.x + 2;
     const y = b.y + 2;
     const w = b.w - 4;
@@ -333,7 +345,7 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
   }
 
   function drawExplosion(e: Explosion) {
-    const color = BLOCK_COLORS[e.color];
+    const color = pal[e.color];
     const p = e.elapsed / EXPLOSION_DURATION;
     const s = 1 + 0.5 * p;
     const w = e.w * s;
@@ -342,12 +354,11 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     const y = e.y + (e.h - h) / 2;
     ctx.save();
     if (p < 0.5) {
-      ctx.fillStyle = withAlpha(PALETTE.ink, (0.5 - p) * 1.2);
+      ctx.fillStyle = withAlpha(pal.ink, (0.5 - p) * 1.2);
       ctx.fillRect(e.x + 2, e.y + 2, e.w - 4, e.h - 4);
     }
     ctx.strokeStyle = withAlpha(color, 1 - p);
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 14;
+    setGlow(color, 14);
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, h);
     ctx.restore();
@@ -357,15 +368,14 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, paddle.h / 2);
-    ctx.fillStyle = withAlpha(PALETTE.cyan, 0.3);
-    ctx.shadowColor = PALETTE.cyan;
-    ctx.shadowBlur = 16;
+    ctx.fillStyle = withAlpha(pal.paddle, 0.3);
+    setGlow(pal.paddle, 16);
     ctx.fill();
-    ctx.strokeStyle = PALETTE.cyan;
+    ctx.strokeStyle = pal.paddle;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = PALETTE.ink;
+    ctx.fillStyle = pal.ink;
     ctx.fillRect(paddle.x + paddle.h / 2, paddle.y + 4, paddle.w - paddle.h, 2);
     ctx.restore();
   }
@@ -376,16 +386,15 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     // Estela: la pelota es el elemento que más se mueve, así que es el que lleva el énfasis.
     trail.forEach((t, i) => {
       const a = ((i + 1) / (trail.length + 1)) * 0.35;
-      ctx.fillStyle = withAlpha(PALETTE.cyan, a);
+      ctx.fillStyle = withAlpha(pal.paddle, a);
       ctx.beginPath();
       ctx.arc(t.x + r, t.y + r, r * (0.45 + (0.4 * (i + 1)) / trail.length), 0, Math.PI * 2);
       ctx.fill();
     });
     // Durante el saque, la pelota late para anunciar que va a salir.
     const pulse = serveTimer > 0 ? 0.75 + 0.25 * Math.sin(clock * 14) : 1;
-    ctx.fillStyle = PALETTE.ink;
-    ctx.shadowColor = PALETTE.cyan;
-    ctx.shadowBlur = 16 * pulse;
+    ctx.fillStyle = pal.ink;
+    setGlow(pal.paddle, 16 * pulse);
     ctx.beginPath();
     ctx.arc(ball.x + r, ball.y + r, r * (serveTimer > 0 ? 0.85 + 0.15 * pulse : 1), 0, Math.PI * 2);
     ctx.fill();
@@ -395,7 +404,7 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
   function drawLabel(text: string, x: number, y: number, align: CanvasTextAlign) {
     ctx.textAlign = align;
     ctx.font = `9px ${pixelFont}`;
-    ctx.fillStyle = PALETTE.inkDim;
+    ctx.fillStyle = pal.inkDim;
     ctx.fillText(text, x, y);
   }
 
@@ -403,8 +412,7 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     ctx.textAlign = align;
     ctx.font = `16px ${pixelFont}`;
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 8;
+    setGlow(color, 8);
     ctx.fillText(text, x, y);
     ctx.shadowBlur = 0;
   }
@@ -414,41 +422,39 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     ctx.save();
     ctx.textBaseline = "alphabetic";
     drawLabel("PUNTOS", 20, 24, "left");
-    drawValue(formatScore(score), 20, 50, "left", PALETTE.cyan);
+    drawValue(formatScore(score), 20, 50, "left", pal.score);
     drawLabel("NIVEL", W / 2, 24, "center");
-    drawValue(String(level).padStart(2, "0"), W / 2, 50, "center", PALETTE.yellow);
+    drawValue(String(level).padStart(2, "0"), W / 2, 50, "center", pal.level);
     drawLabel("VIDAS", W - 20, 24, "right");
     for (let i = 0; i < lives; i++) {
       const cx = W - 26 - i * 20;
       ctx.beginPath();
       ctx.arc(cx, 43, 6, 0, Math.PI * 2);
-      ctx.fillStyle = PALETTE.ink;
-      ctx.shadowColor = PALETTE.cyan;
-      ctx.shadowBlur = 8;
+      ctx.fillStyle = pal.ink;
+      setGlow(pal.paddle, 8);
       ctx.fill();
     }
     ctx.shadowBlur = 0;
-    ctx.fillStyle = PALETTE.inkFaint;
+    ctx.fillStyle = pal.inkFaint;
     ctx.fillRect(0, 64, W, 1);
     ctx.restore();
   }
 
   function drawEnd() {
     const title = won ? "¡VICTORIA!" : "GAME OVER";
-    const color = won ? PALETTE.green : PALETTE.magenta;
+    const color = won ? pal.success : pal.danger;
     ctx.save();
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillStyle = withAlpha(pal.bg, 0.6);
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `40px ${pixelFont}`;
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
+    setGlow(color, 18);
     ctx.fillText(title, W / 2, H / 2 - 22);
     ctx.shadowBlur = 0;
     ctx.font = `15px ${monoFont}`;
-    ctx.fillStyle = PALETTE.ink;
+    ctx.fillStyle = pal.ink;
     // El reproductor abre el modal FIN DEL JUEGO encima; el reinicio va por JUGAR DE NUEVO.
     ctx.fillText(`PUNTAJE: ${formatScore(score)}`, W / 2, H / 2 + 32);
     ctx.restore();
@@ -458,7 +464,7 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     // GameScreen fija canvas.width = W × devicePixelRatio; el mundo siempre es 800×600.
     const scale = canvas.width / W;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = PALETTE.bg;
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     for (const b of blocks) if (b.alive) drawBlock(b);
@@ -584,6 +590,10 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
       if (!enabled) clearKeys();
     },
     getSnapshot,
+    setSkin(skin) {
+      // Solo color y glow: sin onChange ni reinicio; se ve en el siguiente frame.
+      pal = SKINS[skin];
+    },
     destroy() {
       destroyed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);

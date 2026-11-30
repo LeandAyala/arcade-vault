@@ -12,9 +12,7 @@ import {
   KICKS,
   LINE_SCORES,
   MAX_DT,
-  PALETTE,
   PIECES,
-  PIECE_COLORS,
   PIECE_COUNT,
   ROWS,
   SCORE_CAP,
@@ -31,6 +29,7 @@ import {
   type GamePhase,
   type GameSnapshot,
 } from "../types";
+import { PIECE_KEYS, SKINS, type CaidaPalette } from "./skins";
 
 type Shape = number[][];
 type Board = number[][];
@@ -87,6 +86,9 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
 
   const pixelFont = cssFont("--pixel", "monospace");
   const monoFont = cssFont("--mono", "monospace");
+
+  /** Paleta activa: solo color y glow; `setSkin` la cambia sin tocar la partida. */
+  let pal: CaidaPalette = SKINS[options.skin];
 
   // ── Estado ─────────────────────────────────────────────────────────────────
   let board: Board = createBoard();
@@ -223,18 +225,22 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
   }
 
   // ── Draw ───────────────────────────────────────────────────────────────────
+  /** Glow escalado por la skin; con `glow === 0` no se asigna `shadowColor` (rendimiento). */
+  function setGlow(color: string, base: number) {
+    if (pal.glow <= 0) return;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = base * pal.glow;
+  }
+
   /** Bloque de neón: relleno oscuro teñido, borde del color y brillo superior. */
   function drawBlock(px: number, py: number, size: number, type: number, glow: boolean) {
-    const color = PIECE_COLORS[type];
+    const color = pal[PIECE_KEYS[type]];
     const x = px + 1.5;
     const y = py + 1.5;
     const s = size - 3;
     ctx.fillStyle = withAlpha(color, 0.22);
     ctx.fillRect(x, y, s, s);
-    if (glow) {
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 10;
-    }
+    if (glow) setGlow(color, 10);
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.strokeRect(x + 1, y + 1, s - 2, s - 2);
@@ -253,14 +259,13 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
 
   function drawWell() {
     // Puntos en las intersecciones en lugar de una grilla de líneas.
-    ctx.fillStyle = PALETTE.inkFaint;
+    ctx.fillStyle = pal.inkFaint;
     for (let r = 1; r < ROWS; r++)
       for (let c = 1; c < COLS; c++) ctx.fillRect(BOARD_X + c * BLOCK - 1, BOARD_Y + r * BLOCK - 1, 2, 2);
 
     ctx.save();
-    ctx.strokeStyle = PALETTE.magenta;
-    ctx.shadowColor = PALETTE.magenta;
-    ctx.shadowBlur = 12;
+    ctx.strokeStyle = pal.well;
+    setGlow(pal.well, 12);
     ctx.lineWidth = 2;
     ctx.strokeRect(BOARD_X - 1, BOARD_Y - 1, COLS * BLOCK + 2, ROWS * BLOCK + 2);
     ctx.restore();
@@ -274,7 +279,7 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
   function drawLabel(text: string, x: number, y: number, align: CanvasTextAlign) {
     ctx.textAlign = align;
     ctx.font = `9px ${pixelFont}`;
-    ctx.fillStyle = PALETTE.inkDim;
+    ctx.fillStyle = pal.inkDim;
     ctx.fillText(text, x, y);
   }
 
@@ -282,21 +287,20 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
     ctx.textAlign = "right";
     ctx.font = `18px ${pixelFont}`;
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 8;
+    setGlow(color, 8);
     ctx.fillText(text, x, y);
     ctx.shadowBlur = 0;
   }
 
-  /** HUD del canvas: mismos colores que el HUD React (puntos cyan, nivel amarillo, líneas verde). */
+  /** HUD del canvas: mismos colores que el HUD React (acentos de la skin, como `.skin-*`). */
   function drawPanels(withValues: boolean) {
     ctx.save();
     ctx.textBaseline = "alphabetic";
 
     const stats: [string, string, string][] = [
-      ["PUNTOS", formatScore(score), PALETTE.cyan],
-      ["LÍNEAS", formatScore(lines), PALETTE.green],
-      ["NIVEL", String(level).padStart(2, "0"), PALETTE.yellow],
+      ["PUNTOS", formatScore(score), pal.score],
+      ["LÍNEAS", formatScore(lines), pal.lines],
+      ["NIVEL", String(level).padStart(2, "0"), pal.level],
     ];
     stats.forEach(([label, value, color], i) => {
       const y = 64 + i * 92;
@@ -305,7 +309,7 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
     });
 
     drawLabel("SIGUIENTE", RIGHT_X, 64, "left");
-    ctx.strokeStyle = PALETTE.inkFaint;
+    ctx.strokeStyle = pal.inkFaint;
     ctx.lineWidth = 1;
     ctx.strokeRect(NEXT_BOX.x + 0.5, NEXT_BOX.y + 0.5, NEXT_BOX.size, NEXT_BOX.size);
     if (withValues) {
@@ -328,9 +332,9 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
     ctx.font = `12px ${monoFont}`;
     controls.forEach(([keys, action], i) => {
       const y = 300 + i * 24;
-      ctx.fillStyle = PALETTE.ink;
+      ctx.fillStyle = pal.ink;
       ctx.fillText(keys, RIGHT_X, y);
-      ctx.fillStyle = PALETTE.inkDim;
+      ctx.fillStyle = pal.inkDim;
       ctx.fillText(action, RIGHT_X + 76, y);
     });
     ctx.restore();
@@ -338,18 +342,17 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
 
   function drawGameOver() {
     ctx.save();
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillStyle = withAlpha(pal.bg, 0.6);
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `40px ${pixelFont}`;
-    ctx.fillStyle = PALETTE.magenta;
-    ctx.shadowColor = PALETTE.magenta;
-    ctx.shadowBlur = 18;
+    ctx.fillStyle = pal.danger;
+    setGlow(pal.danger, 18);
     ctx.fillText("GAME OVER", W / 2, H / 2 - 22);
     ctx.shadowBlur = 0;
     ctx.font = `15px ${monoFont}`;
-    ctx.fillStyle = PALETTE.ink;
+    ctx.fillStyle = pal.ink;
     // El reproductor abre el modal FIN DEL JUEGO encima; el reinicio va por JUGAR DE NUEVO.
     ctx.fillText(`PUNTAJE: ${formatScore(score)}`, W / 2, H / 2 + 32);
     ctx.restore();
@@ -359,7 +362,7 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
     // GameScreen fija canvas.width = W × devicePixelRatio; el mundo siempre es 800×600.
     const scale = canvas.width / W;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = PALETTE.bg;
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     drawWell();
@@ -495,6 +498,10 @@ export function createCaidaGame(canvas: HTMLCanvasElement, options: EngineOption
       inputEnabled = enabled;
     },
     getSnapshot,
+    setSkin(skin) {
+      // Solo la paleta: sin onChange ni reinicio; se ve en el siguiente frame. No hay colores cacheados.
+      pal = SKINS[skin];
+    },
     destroy() {
       destroyed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);

@@ -1,6 +1,7 @@
 import type { RealGameDef } from "../types";
 import { H, W } from "./constants";
 import { createCaidaGame } from "./engine";
+import { SKINS } from "./skins";
 
 export const caidaDef: RealGameDef = {
   id: "caida",
@@ -17,4 +18,5 @@ export const caidaDef: RealGameDef = {
   ],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
   hudExtras: [{ key: "lines", label: "Líneas" }],
+  skins: SKINS,
 };
