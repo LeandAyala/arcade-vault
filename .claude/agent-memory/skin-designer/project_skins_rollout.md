@@ -15,4 +15,8 @@ Desviación transitoria: en `lib/games/types.ts`, `RealGameDef.skins?` y `GameEn
 
 Direcciones usadas en serpentina (aún sin feedback del usuario): neon = serpiente lima ácido sobre negro violáceo, glow 1.8; retro = fósforo ámbar monocromo con un rojo de peligro, glow 0.2, frutas separadas por luminancia (márgenes justos ~1.32 en snake/lemon y lemon/grape).
 
+2026-11-29 (en paralelo con otro agente en caida): **bloque-buster** con skins. neon = pala de tubo fucsia (no cian, para diferenciarse de clásico), glow 1.8; retro = textos/pala en ámbar + ladrillos "8-bit apagado" con variedad de tono (7 tipos de ladrillo no caben en monocromo con ≥1.3 entre vecinos). Par justo: retro hotpink/red 1.56. Sin feedback del usuario aún. No se tocaron archivos compartidos (types sigue transitorio).
+
+2026-11-29: **caida** con skins (claves por rol `pieceI…pieceN`, `PIECE_KEYS` índice→clave). neon = piezas de neón frío + pozo rosa, glow 1.8; retro = 8-bit apagado terroso + pozo ámbar, glow 0.2. Las piezas grises (J=ink, N=tuerca) solo se separan por luminancia: en neon la tuerca va en el hueco ~10.6:1 entre L e I; en retro la tuerca es hierro oscuro (3.6:1). CLÁSICO incumple el criterio de pares (J≈I/O/S, N≈Z/L, ratio 1.1–1.2), se dejó tal cual y se avisó. Solo falta **asteroides**.
+
 Lección: el color derivado en código (`bodyColor` mezclando con negro) también es paleta; generalizarlo como mezcla `bg → snake` mantiene CLÁSICO idéntico. Ver [[feedback-skins]] cuando haya feedback.

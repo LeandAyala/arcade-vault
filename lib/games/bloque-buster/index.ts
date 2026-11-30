@@ -1,6 +1,7 @@
 import type { RealGameDef } from "../types";
 import { H, START_LIVES, W } from "./constants";
 import { createBloqueBusterGame } from "./engine";
+import { SKINS } from "./skins";
 
 export const bloqueBusterDef: RealGameDef = {
   id: "bloque-buster",
@@ -14,4 +15,5 @@ export const bloqueBusterDef: RealGameDef = {
     { keys: ["P"], label: "pausa" },
   ],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
+  skins: SKINS,
 };

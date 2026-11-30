@@ -47,29 +47,4 @@ export const levelForLines = (lines: number) => Math.floor(lines / LINES_PER_LEV
 export const dropIntervalFor = (level: number) => Math.max(100, 1000 - (level - 1) * 90);
 
 // ── Estilo ───────────────────────────────────────────────────────────────────
-/** Tokens de app/globals.css más el naranja y el violeta de `.cover-tetro`. */
-export const PALETTE = {
-  bg: "#000000",
-  ink: "#e6e9ff",
-  inkDim: "#8a8fb5",
-  inkFaint: "#4a4f70",
-  cyan: "#00f5ff",
-  magenta: "#ff006e",
-  yellow: "#f5ff00",
-  green: "#00ff88",
-  orange: "#ff7700",
-  violet: "#aa00ff",
-} as const;
-
-/** Color por índice de pieza (1–8). */
-export const PIECE_COLORS: readonly string[] = [
-  "",
-  PALETTE.cyan, // I
-  PALETTE.yellow, // O
-  PALETTE.violet, // T
-  PALETTE.green, // S
-  PALETTE.magenta, // Z
-  PALETTE.ink, // J
-  PALETTE.orange, // L
-  PALETTE.inkDim, // N (tuerca, gris metálico)
-];
+// Los colores viven en `./skins.ts` (CLÁSICO = la paleta histórica de SPEC 07).
