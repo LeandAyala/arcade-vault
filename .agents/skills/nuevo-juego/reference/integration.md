@@ -8,7 +8,8 @@ Resumen de lo que SPEC 05 (ASTEROIDES) y SPEC 06 (catálogo y leaderboard) dejar
 | --- | --- | --- |
 | Contrato | `lib/games/types.ts` | `GamePhase`, `GameSnapshot`, `GameEngine`, `EngineOptions`, `CreateEngine`, `RealGameDef`, `formatScore`. |
 | Registro | `lib/games/registry.ts` | `REAL_GAMES: Record<id, RealGameDef>`. Un id ausente usa la simulación de SPEC 01. |
-| Pantalla | `components/game-screen.tsx` | Monta el `<canvas>` con DPR, crea/destruye el motor (seguro con StrictMode), pantalla de inicio con `controls`, `REQUIERE TECLADO` sin teclado. |
+| Pantalla | `components/game-screen.tsx` | Monta el `<canvas>` con DPR, crea/destruye el motor (seguro con StrictMode), pantalla de inicio con `controls`; se empieza con Espacio, click o toque (`TOCA PARA EMPEZAR` en móvil). |
+| Gamepad táctil | `components/gamepad.tsx` | `Gamepad` (SPEC 10, Gamepad MK-II de `references/resources/templates/gamepad-assets/`): cruceta + B/A, solo en móviles (`(hover: none) and (pointer: coarse)`). Multitáctil, autorepetido (170 ms / 50 ms) y llama a `engine.setAction(action, pressed)`. Suelta todo al levantar o sacar el dedo, en `blur`, al desmontarse y con el modal abierto. |
 | Reproductor | `components/game-player.tsx` | `RealGamePlayer`: HUD React, `PAUSA`/`FIN`/`SALIR`, overlay `EN PAUSA`, abre el modal al recibir `phase: "gameover"`. |
 | Guardado | `app/juegos/[id]/jugar/actions.ts` | `saveScore` (genérico por `gameId`). Valida `1..SCORE_MAX` (`9_999_999`). |
 | Rankings | `lib/scores.ts` | Lecturas cacheadas con `cacheTag("scores")`; `saveScore` hace `updateTag`. |
@@ -37,6 +38,10 @@ Reglas obligatorias (todas cumplidas por `lib/games/asteroids/engine.ts`):
    - `P` y `Escape` alternan pausa; Espacio inicia desde `ready`. No reutilizar esas teclas para otra acción.
    - `blur` y `visibilitychange` (oculta) pausan.
    - `setInputEnabled(false)` ignora el teclado y limpia las teclas pulsadas (modal abierto).
+   - **Táctil (SPEC 10, obligatorio):** `setAction(action, pressed)` recibe las acciones del mando declaradas en `touchControls` (unión de tipos `<Nombre>Action` en `constants.ts`). `pressed: true` llega al pulsar y en cada repetición del mando; `false` al soltar.
+     - Con el input desactivado no hace nada. Fuera de `playing` o en pausa solo procesa `false` (para no dejar acciones pegadas). Una acción desconocida se ignora.
+     - Las acciones mantenidas comparten el estado de su tecla equivalente (p. ej. `left` ↔ `ArrowLeft`); las de una vez por pulsación (rotar, disparar) usan el flanco de subida.
+     - No añade listeners a `window`. Un gesto propio (p. ej. arrastrar la pala) va con Pointer Events sobre el canvas, filtrando `pointerType === "touch"`, y se quita en `destroy()`.
 7. **`destroy()`** cancela el rAF, quita todos los listeners y marca el motor como destruido (el loop no vuelve a programarse).
 8. **Canvas:** mundo lógico fijo (`W`, `H` en `constants.ts`). `GameScreen` fija `canvas.width = W × dpr`; el motor dibuja con `ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0)`. El `.crt-screen` es 4:3; otra proporción se ve con letterbox (`object-fit: contain` en `.game-canvas`).
 9. **Puntuación:** entero `>= 0`. El HUD de canvas usa `formatScore` de `lib/games/types.ts` para coincidir con el HUD React. Una puntuación `> 9_999_999` no se puede guardar: si el juego puede superarla, la spec lo trata.
@@ -55,8 +60,16 @@ export const <id>Def: RealGameDef = {
   controls: [{ keys: ["←", "→"], label: "mover" }, /* … */ { keys: ["P"], label: "pausa" }],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
   hudExtras: [/* opcional: { key: "lines", label: "Líneas" } */],
+  // Botones del gamepad: up, down, left, right, a, b. Uno sin asignar se ve apagado e inerte.
+  touchControls: {
+    left: { action: "left", ariaLabel: "Mover a la izquierda", repeat: true },
+    right: { action: "right", ariaLabel: "Mover a la derecha", repeat: true },
+    a: { action: "fire", ariaLabel: "Disparar", label: "DISPARAR" }, // A = acción principal
+  },
 };
 ```
+
+`touchControls` es obligatorio: todo juego del registro debe poder jugarse en un móvil. `repeat: true` solo en acciones que con teclado se repiten al mantener (mover, bajar). `label` es la leyenda bajo A/B (máx. 8 caracteres); las flechas no la llevan. Una misma acción puede ir en dos botones (p. ej. `▲` y `B`). Tras implementar el juego, pasa el agente `mobile-porter` para auditar el gamepad y la vista móvil.
 
 `initialSnapshot` debe coincidir con el primer `onChange` del motor (evita un parpadeo del HUD).
 

@@ -48,3 +48,8 @@ export const dropIntervalFor = (level: number) => Math.max(100, 1000 - (level - 
 
 // ── Estilo ───────────────────────────────────────────────────────────────────
 // Los colores viven en `./skins.ts` (CLÁSICO = la paleta histórica de SPEC 07).
+
+// ── Mando táctil (SPEC 10) ──────────────────────────────────────────────────
+/** Acciones del mando: mover y bajar se repiten desde el mando; rotar y caída, una por toque. */
+export type CaidaAction = "left" | "right" | "down" | "rotate" | "drop";
+export const TOUCH_ACTIONS: readonly CaidaAction[] = ["left", "right", "down", "rotate", "drop"];

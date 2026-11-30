@@ -23,5 +23,11 @@ export const serpentinaDef: RealGameDef = {
   ],
   pauseHint: "PULSA REANUDAR, P O ESC PARA CONTINUAR",
   hudExtras: [{ key: "length", label: "Longitud" }],
+  touchControls: {
+    up: { action: "up", ariaLabel: "Girar arriba" },
+    down: { action: "down", ariaLabel: "Girar abajo" },
+    left: { action: "left", ariaLabel: "Girar a la izquierda" },
+    right: { action: "right", ariaLabel: "Girar a la derecha" },
+  },
   skins: SKINS,
 };

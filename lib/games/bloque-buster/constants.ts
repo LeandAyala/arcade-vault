@@ -40,3 +40,7 @@ export const SERVE_DELAY = 1;
 export const EXPLOSION_DURATION = 0.15; // s
 
 // Colores: la paleta de cada skin vive en `./skins.ts` (SKINS.clasico = la PALETTE de SPEC 08).
+
+// ── Mando táctil (SPEC 10) ──────────────────────────────────────────────────
+/** Acciones del mando: mover la pala mientras se mantiene (además del arrastre en el canvas). */
+export type BloqueBusterAction = "left" | "right";

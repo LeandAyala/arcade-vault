@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
+import { Fragment, useEffect, useRef, type RefObject } from "react";
+import { MOBILE_QUERY, useMediaQuery } from "@/components/gamepad";
 import type { SkinId } from "@/lib/games/skins";
 import type { GameEngine, GamePhase, GameSnapshot, RealGameDef } from "@/lib/games/types";
 
@@ -15,17 +16,6 @@ interface GameScreenProps {
   /** Skin activa: se aplica con `setSkin`, nunca recreando el motor. */
   skin: SkinId;
 }
-
-/** Sin teclado: solo puntero grueso (táctil) y ningún puntero fino. */
-const NO_KEYBOARD_QUERY = "(pointer: coarse) and (not (any-pointer: fine))";
-
-function subscribeNoKeyboard(callback: () => void) {
-  const mql = window.matchMedia(NO_KEYBOARD_QUERY);
-  mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
-}
-const getNoKeyboard = () => window.matchMedia(NO_KEYBOARD_QUERY).matches;
-const getNoKeyboardServer = () => false;
 
 /** Ajusta la resolución del canvas al devicePixelRatio; el mundo lógico no cambia. */
 function fitCanvas(canvas: HTMLCanvasElement, world: RealGameDef["world"]) {
@@ -44,7 +34,9 @@ export function GameScreen({ def, engineRef, onChange, phase, inputEnabled, skin
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onChangeRef = useRef(onChange);
   const skinRef = useRef(skin);
-  const noKeyboard = useSyncExternalStore(subscribeNoKeyboard, getNoKeyboard, getNoKeyboardServer);
+  // En móvil se juega con el gamepad; fuera de él, con teclado (un click también empieza).
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const prompt = isMobile ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO PARA EMPEZAR";
   const { create, world } = def;
 
   useEffect(() => {
@@ -92,8 +84,8 @@ export function GameScreen({ def, engineRef, onChange, phase, inputEnabled, skin
         role="img"
       />
       {phase === "ready" && (
-        // Click en cualquier parte de la pantalla de inicio = empezar (salvo sin teclado).
-        <div className="crt-content game-start" onClick={noKeyboard ? undefined : () => engineRef.current?.start()}>
+        // Click o toque en cualquier parte de la pantalla de inicio = empezar.
+        <div className="crt-content game-start" onClick={() => engineRef.current?.start()}>
           <div>
             <div className="game-start-title">{def.startTitle}</div>
             <ul className="game-keys" aria-label="Controles">
@@ -108,13 +100,9 @@ export function GameScreen({ def, engineRef, onChange, phase, inputEnabled, skin
                 </li>
               ))}
             </ul>
-            {noKeyboard ? (
-              <div className="game-prompt game-prompt-warn">REQUIERE TECLADO</div>
-            ) : (
-              <button type="button" className="game-prompt">
-                PULSA ESPACIO PARA EMPEZAR
-              </button>
-            )}
+            <button type="button" className="game-prompt">
+              {prompt}
+            </button>
           </div>
         </div>
       )}

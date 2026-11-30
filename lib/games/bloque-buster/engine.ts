@@ -24,6 +24,7 @@ import {
   SERVE_DELAY,
   START_LIVES,
   W,
+  type BloqueBusterAction,
 } from "./constants";
 import { LEVELS, type BlockColor } from "./levels";
 import { SKINS, type BloqueBusterPalette } from "./skins";
@@ -553,12 +554,21 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
     if (e.code === "ArrowRight") keys.right = false;
   }
 
-  function onMouseMove(e: MouseEvent) {
+  /** Centra la pala bajo la coordenada de pantalla `clientX` (ratón o dedo). */
+  function movePaddleToClientX(clientX: number) {
     if (!canMove()) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0) return;
-    const mouseX = ((e.clientX - rect.left) * W) / rect.width;
-    movePaddleTo(mouseX - paddle.w / 2);
+    const x = ((clientX - rect.left) * W) / rect.width;
+    movePaddleTo(x - paddle.w / 2);
+  }
+
+  const onMouseMove = (e: MouseEvent) => movePaddleToClientX(e.clientX);
+
+  /** Arrastre táctil sobre el canvas (SPEC 10): la pala sigue al dedo. El ratón va por `mousemove`. */
+  function onPointer(e: PointerEvent) {
+    if (e.pointerType !== "touch") return;
+    movePaddleToClientX(e.clientX);
   }
 
   function onVisibilityChange() {
@@ -575,6 +585,8 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
   window.addEventListener("blur", onBlur);
   document.addEventListener("visibilitychange", onVisibilityChange);
   canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("pointerdown", onPointer);
+  canvas.addEventListener("pointermove", onPointer);
 
   emit();
   rafId = requestAnimationFrame(loop);
@@ -590,6 +602,16 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
       if (!enabled) clearKeys();
     },
     getSnapshot,
+    setAction(action, pressed) {
+      if (!inputEnabled || (action !== "left" && action !== "right")) return;
+      const a: BloqueBusterAction = action;
+      if (!pressed) {
+        keys[a] = false;
+        return;
+      }
+      // Igual que las flechas: la pala se mueve en `playing` y durante el saque (`dead`).
+      if (canMove()) keys[a] = true;
+    },
     setSkin(skin) {
       // Solo color y glow: sin onChange ni reinicio; se ve en el siguiente frame.
       pal = SKINS[skin];
@@ -603,6 +625,8 @@ export function createBloqueBusterGame(canvas: HTMLCanvasElement, options: Engin
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointerdown", onPointer);
+      canvas.removeEventListener("pointermove", onPointer);
     },
   };
 }

@@ -14,6 +14,10 @@ export const BOARD_Y = 50; // el tablero va de y = 50 a y = 600
 
 export type Dir = "up" | "down" | "left" | "right";
 
+/** Acciones del mando táctil (SPEC 10): la cruceta encola giros como las flechas. */
+export type SerpentinaAction = Dir;
+export const TOUCH_ACTIONS: readonly SerpentinaAction[] = ["up", "down", "left", "right"];
+
 // Serpiente inicial
 export const START_LENGTH = 3;
 export const START_HEAD = { x: 16, y: 11 } as const;

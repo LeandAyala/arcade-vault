@@ -61,3 +61,14 @@ export const PALETTE = {
   yellow: "#f5ff00",
   green: "#00ff88",
 } as const;
+
+// ── Mando táctil (SPEC 10) ──────────────────────────────────────────────────
+export type AsteroidsAction = "left" | "right" | "thrust" | "fire";
+
+/** Cada acción táctil comparte el estado de su tecla equivalente. */
+export const TOUCH_ACTION_KEY: Record<AsteroidsAction, string> = {
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  thrust: "ArrowUp",
+  fire: "Space",
+};

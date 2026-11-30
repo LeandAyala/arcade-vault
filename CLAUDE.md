@@ -38,9 +38,10 @@ No hay framework de tests configurado todavía: la verificación es `lint` + `ts
 - `game-planner` (`.claude/agents/game-planner.md`, Opus) analiza el catálogo, las categorías, los colores, los juegos registrados y el contrato de motores. Propone de 1 a 3 juegos con su encaje. No escribe código ni specs.
 - Memoria: recuerda sus sugerencias, las decisiones y las preferencias del usuario en `.claude/agent-memory/game-planner/` (`memory: project`, versionada en git).
 - ToDo: mantiene `references/game-suggestions-todo.md` (Pendientes · En spec · Implementados · Descartados). Al crear o implementar la spec de un juego sugerido, el agente lo mueve de sección en su siguiente invocación.
-- Flujo para un juego nuevo: `game-planner` (decidir) → `/nuevo-juego` (spec `Borrador`) → revisar y aprobar → `/spec-impl` (implementar).
+- Flujo para un juego nuevo: `game-planner` (decidir) → `/nuevo-juego` (spec `Borrador`) → revisar y aprobar → `/spec-impl` (implementar) → `skin-designer` (skins) → `mobile-porter` (gamepad y móvil).
 - **`game-jam`** (`.claude/agents/game-jam.md`, Opus): recibe un tema y genera, sin supervisión, tres specs completas de juego en `Borrador` en `specs/game-jam/<id>/juego-<id>.md`. Sigue el método de `/nuevo-juego` y el estilo de SPEC 07–09, y anota sus decisiones autónomas en la tabla de decisiones. No escribe código. Registra los juegos en la sección `## Game jam` del ToDo y recuerda las jams en `.claude/agent-memory/game-jam/`. Úsalo (`subagent_type: "game-jam"`) cuando el usuario pida una game jam o "tres juegos sobre <tema>".
 - **`skin-designer`** (`.claude/agents/skin-designer.md`, Opus): audita e implementa las skins de los juegos reales. Todo juego del registro debe tener al menos `clasico` (default), `neon` y `retro`, con contraste mínimo sobre fondo oscuro; el contrato está en `.claude/skills/nuevo-juego/reference/skins.md`. A diferencia de los otros agentes, **sí edita código**, pero solo colores: `lib/games/skins.ts`, `lib/games/<id>/skins.ts`, la paleta de los motores, la parte de skins de `types.ts`, el selector del reproductor y las clases `.skin-*` de `globals.css`. Recuerda paletas y preferencias en `.claude/agent-memory/skin-designer/`. Úsalo (`subagent_type: "skin-designer"`) para revisar o añadir skins y tras implementar un juego nuevo.
+- **`mobile-porter`** (`.claude/agents/mobile-porter.md`, Opus): revisa que toda la web se vea bien en el navegador del móvil (vertical y horizontal) sin cambiar el escritorio, y es el dueño del gamepad táctil de los juegos (SPEC 10: `components/gamepad.tsx`, `touchControls`, `setAction`). Audita con Playwright en viewports móviles y **sí edita código**, pero solo CSS/layout responsive y la parte táctil del contrato; nunca reglas de juego, teclado ni skins. Recuerda problemas y asignaciones en `.claude/agent-memory/mobile-porter/`. Úsalo (`subagent_type: "mobile-porter"`) para revisar el móvil o el gamepad y tras implementar un juego nuevo.
 
 ## Specs
 
@@ -57,6 +58,7 @@ No hay framework de tests configurado todavía: la verificación es `lint` + `ts
 | 07 | Juego CAÍDA (bloques que caen; introduce `extra`/`hudExtras` en el HUD) |
 | 08 | Juego BLOQUE BUSTER (rompe-ladrillos con niveles) |
 | 09 | Juego SERPENTINA |
+| 10 | Controles táctiles: gamepad Gamepad MK-II en móviles (`components/gamepad.tsx`, `touchControls`, `setAction`) |
 
 `specs/game-jam/<id>/juego-<id>.md` contiene las specs generadas por el agente `game-jam`, sin numeración global. Se aprueban igual y se implementan con `/spec-impl game-jam/<id>/juego-<id>`.
 
